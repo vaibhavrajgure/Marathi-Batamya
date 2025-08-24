@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>मराठी बातम्या - Marathi Batamya</title>
+  <style>
+    body {
+      font-family: 'Noto Sans Marathi', sans-serif;
+      margin: 0;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    header {
+      background-color: #4CAF50;
+      color: white;
+      padding: 1em 0;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #388E3C;
+      padding: 0.5em 0;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    nav button {
+      background: transparent;
+      border: none;
+      color: white;
+      font-weight: bold;
+      padding: 0.5em 1em;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 1rem;
+      transition: background-color 0.3s ease;
+    }
+    nav button.active, nav button:hover {
+      background-color: #2E7D32;
+      outline: none;
+    }
+    main {
+      max-width: 720px;
+      margin: 2em auto;
+      background: white;
+      padding: 1em 1.5em;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    article {
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 1.2em;
+      padding-bottom: 1em;
+    }
+    article h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.3em;
+    }
+    article p {
+      font-size: 1rem;
+      color: #555;
+    }
+    article a {
+      color: #2E7D32;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    article a:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        align-items: center;
+      }
+      nav button {
+        width: 100%;
+        max-width: 200px;
+        margin: 0.3em 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>मराठी बातम्या</h1>
+  </header>
+  <nav aria-label="News categories">
+    <button class="category-btn active" data-category="general" onclick="loadCategory(event)">सर्व</button>
+    <button class="category-btn" data-category="national" onclick="loadCategory(event)">राष्ट्रीय</button>
+    <button class="category-btn" data-category="world" onclick="loadCategory(event)">आंतरराष्ट्रीय</button>
+    <button class="category-btn" data-category="sports" onclick="loadCategory(event)">खेळ</button>
+    <button class="category-btn" data-category="technology" onclick="loadCategory(event)">तंत्रज्ञान</button>
+  </nav>
+  <main id="news-container">
+    <p>नवीनतम बातम्या लोड होत आहेत...</p>
+  </main>
+
+  <script>
+    const API_KEY = "3c267615a6f3b392c79fbcaa6d0dd4f0";
+    const newsContainer = document.getElementById('news-container');
+    const buttons = document.querySelectorAll('.category-btn');
+
+    async function fetchNews(category = 'general') {
+      newsContainer.innerHTML = '<p>नवीनतम बातम्या लोड होत आहेत...</p>';
+      try {
+        const url = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=mr&country=IN&max=10&token=${API_KEY}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        if(!data.articles || data.articles.length === 0) {
+          newsContainer.innerHTML = '<p>कोणतीही बातमी उपलब्ध नाही.</p>';
+          return;
+        }
+        
+        renderNews(data.articles);
+      } catch(err) {
+        newsContainer.innerHTML = `<p>बातमी लोड करताना त्रुटी: ${err.message}</p>`;
+      }
+    }
+
+    function renderNews(articles) {
+      newsContainer.innerHTML = '';
+      articles.forEach(article => {
+        const articleElem = document.createElement('article');
+        articleElem.innerHTML = `
+          <h2>${article.title || 'शीर्षक उपलब्ध नाही'}</h2>
+          <p>${article.description || 'वर्णन उपलब्ध नाही'}</p>
+          <a href="${article.url}" target="_blank" rel="noopener noreferrer">संपूर्ण वाचा</a>
+        `;
+        newsContainer.appendChild(articleElem);
+      });
+    }
+
+    function loadCategory(event) {
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      const category = event.target.getAttribute('data-category');
+      fetchNews(category);
+    }
+
+    window.onload = () => fetchNews();
+  </script>
+</body>
+</html>
